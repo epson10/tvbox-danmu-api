@@ -7,19 +7,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: 诊断
+      - name: 诊断导入
         run: |
+          set +e
           {
             echo "time: $(date -u)"
-            echo "http code:"
-            curl -sS -o /tmp/src.zip -w '%{http_code} %{size_download}\n' https://danmu-tv-api.netlify.app/danmu-tv-api.zip || true
-            echo "ls:"
-            ls -l /tmp/src.zip || true
-            echo "unzip:"
-            unzip -qo /tmp/src.zip -d /tmp/src && ls -a /tmp/src | head -30 || echo unzip-fail
-          } > diag.txt 2>&1
+            curl -fsSL -o /tmp/src.zip https://danmu-tv-api.netlify.app/danmu-tv-api.zip
+            echo "curl_rc=$?"
+            rm -rf /tmp/src && mkdir -p /tmp/src
+            unzip -qo /tmp/src.zip -d /tmp/src
+            echo "unzip_rc=$?"
+            tar -C /tmp/src --exclude='.github' -cf - . | tar -C . -xf -
+            echo "tar_rc=$?"
+            echo "--- git status ---"
+            git status --porcelain | head -100
+            echo "--- counts ---"
+            git status --porcelain | wc -l
+          } > diag2.txt 2>&1
+          git checkout -- . 2>/dev/null
+          git clean -fd >/dev/null 2>&1
           git config user.name bot
           git config user.email bot@users.noreply.github.com
-          git add diag.txt
-          git commit -m "diag result" || true
+          git add diag2.txt
+          git commit -m "diag2 result" || true
           git push || true
