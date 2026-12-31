@@ -20,12 +20,13 @@ jobs:
             tar -C /tmp/src --exclude='.github' -cf - . | tar -C . -xf -
             echo "tar_rc=$?"
             echo "--- git status ---"
-            git status --porcelain | head -100
-            echo "--- counts ---"
+            git status --porcelain | head -60
+            echo "--- total changed ---"
             git status --porcelain | wc -l
-          } > diag2.txt 2>&1
+          } > /tmp/log.txt 2>&1
           git checkout -- . 2>/dev/null
-          git clean -fd >/dev/null 2>&1
+          git clean -fdx >/dev/null 2>&1
+          cp /tmp/log.txt diag2.txt
           git config user.name bot
           git config user.email bot@users.noreply.github.com
           git add diag2.txt
