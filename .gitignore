@@ -1,0 +1,9 @@
+node_modules/
+.netlify/
+.wrangler/
+/dist/
+/_build/
+.env
+config/.env
+*.zip
+*.log

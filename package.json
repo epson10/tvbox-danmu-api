@@ -1,0 +1,16 @@
+{
+  "name": "danmu-tv-api",
+  "private": true,
+  "version": "1.0.0",
+  "description": "给电视端 TVBox / LibreTV 提供弹幕的云端接口（Netlify Functions 版）",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "16.6.1",
+    "https-proxy-agent": "7.0.7",
+    "node-fetch": "3.3.2",
+    "pako": "2.2.0",
+    "redis": "5.12.5"
+  }
+}
