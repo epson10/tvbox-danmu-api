@@ -1,0 +1,25 @@
+name: diag
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 诊断
+        run: |
+          {
+            echo "time: $(date -u)"
+            echo "http code:"
+            curl -sS -o /tmp/src.zip -w '%{http_code} %{size_download}\n' https://danmu-tv-api.netlify.app/danmu-tv-api.zip || true
+            echo "ls:"
+            ls -l /tmp/src.zip || true
+            echo "unzip:"
+            unzip -qo /tmp/src.zip -d /tmp/src && ls -a /tmp/src | head -30 || echo unzip-fail
+          } > diag.txt 2>&1
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add diag.txt
+          git commit -m "diag result" || true
+          git push || true
