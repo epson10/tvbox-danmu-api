@@ -1,0 +1,40 @@
+name: 部署到 Netlify（可选）
+
+# 公开仓库里不内置任何密钥。启用前在仓库 Settings → Secrets and variables → Actions 里添加：
+#   NETLIFY_AUTH_TOKEN —— 你自己 Netlify 账号的个人访问令牌
+#   NETLIFY_SITE_ID    —— 你的 Netlify 站点 ID
+# 添加后推送 main 分支就会自动部署。不想配密钥也可以直接命令行部署（见 README）。
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 安装依赖
+        run: npm install --no-audit --no-fund
+
+      - name: 部署上线
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ]; then
+            echo "未配置 NETLIFY_AUTH_TOKEN，跳过自动部署（改为命令行部署即可）"
+            exit 0
+          fi
+          npx --yes netlify-cli@27 deploy --prod --dir public
