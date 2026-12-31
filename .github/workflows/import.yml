@@ -1,0 +1,20 @@
+name: 导入
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 下载并解压源码
+        run: |
+          set -e
+          curl -fsSL -o /tmp/src.zip https://danmu-tv-api.netlify.app/danmu-tv-api.zip
+          unzip -qo /tmp/src.zip -d .
+          rm -rf .github
+          git config user.name "danmu-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: 导入弹幕接口完整源码与中文说明" || true
+          git push
